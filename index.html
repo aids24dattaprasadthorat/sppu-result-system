@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>SPPU Result System</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#f0f0f0;
+}
+
+.container{
+width:80%;
+margin:auto;
+margin-top:50px;
+background:white;
+padding:20px;
+border-radius:10px;
+}
+
+table{
+width:100%;
+border-collapse: collapse;
+}
+
+th,td{
+padding:12px;
+border:1px solid #ddd;
+}
+
+th{
+background:#009688;
+color:white;
+}
+
+button{
+padding:8px 15px;
+background:#009688;
+border:none;
+color:white;
+cursor:pointer;
+border-radius:5px;
+}
+
+.modal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.5);
+}
+
+.modal-content{
+background:white;
+width:400px;
+margin:150px auto;
+padding:20px;
+border-radius:10px;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:10px 0;
+}
+
+.result-box{
+display:none;
+text-align:center;
+margin-top:30px;
+}
+
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Online Result Display System</h2>
+
+<table>
+
+<tr>
+<th>Sr No</th>
+<th>Course Name</th>
+<th>Result Date</th>
+<th>Action</th>
+</tr>
+
+<tr>
+<td>1</td>
+<td>Second Year Artificial Intelligence and Data Science Winter 2025</td>
+<td>10 March 2026</td>
+
+<td>
+<button onclick="openPopup()">Go For Result</button>
+</td>
+
+</tr>
+
+</table>
+
+</div>
+
+<div class="modal" id="popup">
+
+<div class="modal-content">
+
+<h3>Enter Details</h3>
+
+<input type="text" id="seat" placeholder="Seat No">
+
+<input type="text" id="mother" placeholder="Mother Name">
+
+<p>Captcha : <b id="captchaText"></b></p>
+
+<input type="text" id="captchaInput" placeholder="Enter Captcha">
+
+<button onclick="checkResult()">Check Result</button>
+
+</div>
+
+</div>
+
+<div class="result-box" id="resultBox">
+
+<h2>Your Result</h2>
+
+<img src="result.png" style="max-width:800px;width:100%;">
+
+<br><br>
+
+<a href="result.pdf" download>
+<button>Download Result PDF</button>
+</a>
+
+</div>
+
+<script>
+
+let captcha;
+
+function generateCaptcha(){
+
+captcha = Math.floor(10000 + Math.random()*90000).toString();
+document.getElementById("captchaText").innerText = captcha;
+
+}
+
+function openPopup(){
+
+document.getElementById("popup").style.display="block";
+generateCaptcha();
+
+}
+
+function checkResult(){
+
+let seat = document.getElementById("seat").value.trim();
+let mother = document.getElementById("mother").value.trim().toLowerCase();
+let userCaptcha = document.getElementById("captchaInput").value.trim();
+
+if(seat === "S500810407" && mother === "rajshree" && userCaptcha === captcha)
+{
+
+document.getElementById("popup").style.display="none";
+document.getElementById("resultBox").style.display="block";
+
+}
+else
+{
+
+alert("Wrong Details");
+
+}
+
+}
+
+function downloadPDF(){
+
+const { jsPDF } = window.jspdf;
+
+let img = document.getElementById("resultImage");
+
+let canvas = document.createElement("canvas");
+let ctx = canvas.getContext("2d");
+
+canvas.width = img.naturalWidth;
+canvas.height = img.naturalHeight;
+
+ctx.drawImage(img,0,0);
+
+let imgData = canvas.toDataURL("image/png");
+
+let pdf = new jsPDF("p","mm","a4");
+
+let pageWidth = pdf.internal.pageSize.getWidth();
+let imgWidth = pageWidth - 20;
+let imgHeight = canvas.height * imgWidth / canvas.width;
+
+pdf.addImage(imgData,"PNG",10,10,imgWidth,imgHeight);
+
+pdf.save("SPPU_Result.pdf");
+
+}
+
+</script>
+
+</body>
+</html>
